@@ -1,11 +1,4 @@
-# Ignore .env files for secret and keyword caching
-.env
-
-# Ignore DS.Store Files
 .DS_Store
-
-# Ignore log files so that people can't read system Info
-.log
-
-# Ignore mpv cache files
-mpv/cache/
+*/.DS_Store
+**/.DS_Store
+config.sh
