@@ -126,16 +126,29 @@ local function handleDynamicBrackets(brackets, icons)
 
 		bracketToggle(items, icons, items.bracket.show, true)
 
+		-- A bracket with on_right_click has two things behind one arrow: left click
+		-- brings out the bracket, right click brings out the alternative (e.g. CPU).
+		-- Only one is out at a time, and any click while one is out goes back to the
+		-- arrow. right_click_shown() tells whether the alternative is out.
 		if type(items.on_right_click) == "function" then
 			items.separator:subscribe("mouse.clicked", function(env)
-				if env.BUTTON == "right" then
+				local alt_shown = type(items.right_click_shown) == "function" and items.right_click_shown()
+				perfbc()
+				if items.bracket.show or alt_shown then
+					if items.bracket.show then
+						items.bracket.show = false
+						bracketToggle(items, icons, false)
+					end
+					if alt_shown then
+						items.on_right_click(items.separator, env)
+					end
+				elseif env.BUTTON == "right" then
 					items.on_right_click(items.separator, env)
 				else
-					items.bracket.show = toggle(items.bracket.show)
-					perfbc()
-					bracketToggle(items, icons, items.bracket.show)
-					perfec()
+					items.bracket.show = true
+					bracketToggle(items, icons, true)
 				end
+				perfec()
 			end)
 		end
 

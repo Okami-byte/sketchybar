@@ -146,6 +146,9 @@ function mod.load(zones, icons, palette)
 		["on_right_click"] = function(separator, _)
 			mod.cpu.toggle(separator, icons)
 		end,
+		["right_click_shown"] = function()
+			return mod.cpu.visible
+		end,
 	}
 
 	for _, item in pairs(mod.controls.items) do
