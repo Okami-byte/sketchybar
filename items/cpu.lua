@@ -22,7 +22,7 @@ function mod.setup(bar, palette)
 			position = "e",
 			drawing = false,
 
-			padding_left = 38,
+			padding_left = 28,
 			padding_right = 0,
 			y_offset = -(bar.config.height / 2) + graph_margin + 8,
 

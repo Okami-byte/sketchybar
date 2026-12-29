@@ -17,7 +17,7 @@ function mod.setup(bar, icons, palette)
 
 			drawing = false,
 			padding_left = 0,
-			padding_right = 42,
+			padding_right = 52,
 
 			updates = true,
 
