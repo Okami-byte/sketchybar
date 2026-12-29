@@ -4,7 +4,10 @@ local mod = {}
 function mod.setup(bar, icons, palette)
 	mod.config = {
 		artw_height = bar.config.height - 8,
-		info_width = 80,
+		info_width = 110,
+		-- sketchybar won't scroll a label whose max_chars-truncated text is wider than
+		-- its fixed width, so leave room for 14 wide (all-caps) characters.
+		info_chars = 14,
 		title_margin = bar.config.height / 3.2,
 	}
 
@@ -48,7 +51,7 @@ function mod.setup(bar, icons, palette)
 			icon = { drawing = false },
 
 			label = {
-				max_chars = mod.config.info_width / 5.5,
+				max_chars = mod.config.info_chars,
 				align = "right",
 				width = mod.config.info_width,
 				font = { size = 10.0, style = "Semibold" },
@@ -69,7 +72,7 @@ function mod.setup(bar, icons, palette)
 
 			label = {
 				color = palette.text.subtle,
-				max_chars = mod.config.info_width / 5.5,
+				max_chars = mod.config.info_chars,
 				align = "right",
 				width = mod.config.info_width,
 				font = { size = 9.0, style = "Semibold" },
