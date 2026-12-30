@@ -1,10 +1,10 @@
-# sketchybar
+# The Utility Bar
 
-A quiet little bar for macOS. Built on [SketchyBar](https://github.com/FelixKratz/SketchyBar) and written in Lua with [SbarLua](https://github.com/FelixKratz/SbarLua), dressed in Rosé Pine, and shaped around the notch. It shows what matters and keeps the rest tucked away until you ask for it.
+A quiet little bar for macOS. Built on [SketchyBar](https://github.com/FelixKratz/SketchyBar) and written in Lua with [SbarLua](https://github.com/FelixKratz/SbarLua), dressed in Rosé Pine, and shaped around the notch. Everything you need is there when it matters.
+
+> [!IMPORTANT] All credit goes out to - [Kcraft059/sketchybar-config](https://github.com/Kcraft059/sketchybar-config) as their bar is the blueprint of this thing. I first started on their shell version, saw that they were at the beginning stages of a lua port and ran with that. Please, go take a look and star their repo alongside FelixKratz.
 
 ![The bar on the desktop](screenshots/desktop.jpg)
-
-It lives inside my [dotfiles](https://github.com/Okami-byte/dotfiles) as a submodule, but it's happy on its own too.
 
 ## A closer look
 
@@ -17,6 +17,10 @@ It lives inside my [dotfiles](https://github.com/Okami-byte/dotfiles) as a submo
 
 **On the left**
 - **Spaces**, each with the icons of the apps living there. Works with [yabai](https://github.com/koekeishiya/yabai) or [rift](https://github.com/acsandmann/rift).
+
+> [!NOTE]
+> No, it does not work with aerospace and no I will never add it. I just didn't like it, so I have no desire to bridge that gap.
+
 - **The front app.** Right-click the logo and the spaces step aside for the app's own menus, clickable right from the bar. Right-click again to bring the spaces back.
 
 **Around the notch**
@@ -28,17 +32,17 @@ It lives inside my [dotfiles](https://github.com/Okami-byte/dotfiles) as a submo
 - **Mic and camera**: click the mic to mute it, right-click to pick an input. The camera lights up while something is using it.
 - **Control Center**, and the **date and time**. Click the clock to see the seconds for a moment, right-click for the native clock menu.
 
-**Behind the arrow**
+**The extras**
 
-The small arrow on the right keeps two things out of sight. Only one comes out at a time, and any click puts it back.
+The small arrow on the right keeps two things out of sight.
 - **Left-click** for Bluetooth, the current user, and how many Homebrew packages are waiting on an update. Bluetooth opens the native macOS menu.
 - **Right-click** for a CPU graph with the busiest process and how many watts the Mac is drawing.
 
 **Tucked in `items/`, off by default**
 
-A few more items are there if you want them: coding agent status (tmux, herdr or Rex), home server health with NetBird, Reminders due today, the current Focus mode, and a keep-awake toggle. Add any of them to `items/init.lua` next to the others.
+A few more items are there if you want them: coding agent status (tmux, herdr or Rex), home server health with NetBird, Reminders due today, the current Focus mode, and a keep-awake toggle. Add any of them to `items/init.lua` next to the others. I honestly thought they were cool, but the bluetooth bit suit my style the best. Yes, those are all *vibe coded* as I don't care too much about that for fun little projects.
 
-## Getting it running
+## Installation
 
 ```sh
 brew install felixkratz/formulae/sketchybar
@@ -55,9 +59,9 @@ git clone https://github.com/Okami-byte/sketchybar.git ~/.config/sketchybar
 brew services start sketchybar
 ```
 
-Some items get a little help from other tools when they're around: `blueutil` (Bluetooth), `macmon` (CPU watts), `media-control` (now playing), `betterdisplaycli` (display) and `imagemagick` (cover art).
+Some items get a little help from other tools when they're around: `blueutil` (Bluetooth), `macmon` (CPU watts), `media-control` (now playing), `betterdisplaycli` (display) and `imagemagick` (cover art). So, if something isn't working then try installing those to see if something was missing.
 
-## Making it yours
+## Customizations
 
 The defaults live in `init.lua`. To change them on your own machine, make a `config.lua` next to it (git ignores it) and set only what you want different:
 
@@ -72,5 +76,5 @@ window_manager = "rift"  -- "yabai" or "rift"; "auto" asks my dotfiles' scripts/
 ## Thanks
 
 - [FelixKratz](https://github.com/FelixKratz) for SketchyBar and SbarLua
-- [Kcraft059/sketchybar-config](https://github.com/Kcraft059/sketchybar-config), where this bar first started
+- [Kcraft059/sketchybar-config](https://github.com/Kcraft059/sketchybar-config), all credit here as this is the origin point. They 
 - [kvndrsslr/sketchybar-app-font](https://github.com/kvndrsslr/sketchybar-app-font) for the app icons
