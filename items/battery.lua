@@ -104,7 +104,7 @@ function mod.load(icons, palette)
   local percentage = tonumber(shellEval('pmset -g batt | grep -Eo "[0-9]+%" | cut -d% -f1'))
   if percentage then
     mod.item = sbar.add("item", mergeTables(mod.properties, { label = { string = percentage .. " %" } }, false))
-    popup.attach(mod.item, palette)
+    popup.attach(mod.item)
     addPopupItems(mod.item)
 
     mod.item:subscribe({ "power_source_change", "routine", "forced" }, update(mod.item, icons, palette))

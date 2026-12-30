@@ -84,9 +84,6 @@ local palettes = {
       end,
       overlay = 0xffdfdad9, -- highlight med
     },
-    popup = {
-      background = 0xfffffaf3, -- surface
-    },
     colors = {
       red = 0xffb4637a, -- love
       orange = 0xffd7827e, -- rose
@@ -342,11 +339,7 @@ function mod.getColorPalette(name, base_tpf)
   if not palette then
     error("Unknown palette: " .. name)
   end
-  local resolved = resolvePalette(palette, base_tpf)
-  -- Popups were hardcoded dark; light palettes override this
-  resolved.popup = resolved.popup or {}
-  resolved.popup.background = resolved.popup.background or 0xff101010
-  return resolved
+  return resolvePalette(palette, base_tpf)
 end
 
 -- Returns true when macOS is in dark mode

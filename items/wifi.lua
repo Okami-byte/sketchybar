@@ -169,7 +169,7 @@ end
 -- Load
 function mod.load(items, icons, palette)
   mod.item = sbar.add("item", mod.properties)
-  popup.attach(mod.item, palette)
+  popup.attach(mod.item)
   addPopupItems(mod.item, icons)
 
   -- wifi_change only covers Wi-Fi; the routine check catches an Ethernet cable going in or out.
