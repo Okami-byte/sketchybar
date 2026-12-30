@@ -2,7 +2,8 @@
 
 A quiet little bar for macOS. Built on [SketchyBar](https://github.com/FelixKratz/SketchyBar) and written in Lua with [SbarLua](https://github.com/FelixKratz/SbarLua), dressed in Rosé Pine, and shaped around the notch. Everything you need is there when it matters.
 
-> [!IMPORTANT] All credit goes out to - [Kcraft059/sketchybar-config](https://github.com/Kcraft059/sketchybar-config) as their bar is the blueprint of this thing. I first started on their shell version, saw that they were at the beginning stages of a lua port and ran with that. Please, go take a look and star their repo alongside FelixKratz.
+> [!IMPORTANT]
+> All credit goes out to - [Kcraft059/sketchybar-config](https://github.com/Kcraft059/sketchybar-config) as their bar is the blueprint of this thing. I first started on their shell version, saw that they were at the beginning stages of a lua port and ran with that. Please, go take a look and star their repo alongside FelixKratz.
 
 ![The bar on the desktop](screenshots/desktop.jpg)
 
@@ -40,7 +41,7 @@ The small arrow on the right keeps two things out of sight.
 
 **Tucked in `items/`, off by default**
 
-A few more items are there if you want them: coding agent status (tmux, herdr or Rex), home server health with NetBird, Reminders due today, the current Focus mode, and a keep-awake toggle. Add any of them to `items/init.lua` next to the others. I honestly thought they were cool, but the bluetooth bit suit my style the best. Yes, those are all *vibe coded* as I don't care too much about that for fun little projects.
+A few more items are there if you want them: coding agent status (tmux, herdr or Rex), home server health with NetBird, Reminders due today, the current Focus mode, and a keep-awake toggle. Add any of them to `items/init.lua` next to the others. I honestly thought they were cool, but the bluetooth bit suits my style the best. Yes, those are all *vibe coded* as I don't care too much about that for fun little projects.
 
 ## Installation
 
@@ -76,5 +77,5 @@ window_manager = "rift"  -- "yabai" or "rift"; "auto" asks my dotfiles' scripts/
 ## Thanks
 
 - [FelixKratz](https://github.com/FelixKratz) for SketchyBar and SbarLua
-- [Kcraft059/sketchybar-config](https://github.com/Kcraft059/sketchybar-config), all credit here as this is the origin point. They 
+- [Kcraft059/sketchybar-config](https://github.com/Kcraft059/sketchybar-config) for the starting point
 - [kvndrsslr/sketchybar-app-font](https://github.com/kvndrsslr/sketchybar-app-font) for the app icons
