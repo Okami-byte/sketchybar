@@ -23,6 +23,8 @@ function mod.setup(items, icons, palette)
 		inactive = { string = icons.camera.inactive, color = palette.colors.purple },
 	}
 	mod.event = "camera_update"
+	-- Mic in-use state comes from the same Control Center stream; items/mic.lua listens for it
+	mod.mic_event = "mic_in_use"
 
 	return mod
 end
@@ -40,14 +42,15 @@ local function loadStream(event_name)
     mkdir -p ${TMPDIR}/sketchybar;
 
     (
-			/usr/bin/log stream --predicate '(eventMessage CONTAINS "AVCaptureSessionDidStartRunningNotification" || eventMessage CONTAINS "AVCaptureSessionDidStopRunningNotification")' | \
+			/usr/bin/log stream --style compact --predicate 'process == "ControlCenter" && eventMessage BEGINSWITH "Active activity attributions changed to"' | \
 			while IFS= read -r line; do
-				line=$(echo $line | sed "/^Filtering the log data/d")
-				if echo $line | grep "AVCaptureSessionDidStartRunningNotification" >/dev/null; then
-					sketchybar --trigger ]] .. event_name .. [[ "INFO=true"
-				elif echo $line | grep "AVCaptureSessionDidStopRunningNotification" >/dev/null; then
-					sketchybar --trigger ]] .. event_name .. [[ "INFO=false"
-				fi
+				case "$line" in
+					*"Active activity attributions changed to"*) ;;
+					*) continue ;;
+				esac
+				case "$line" in *'"cam:'*) cam=true ;; *) cam=false ;; esac
+				case "$line" in *'"mic:'*) mic=true ;; *) mic=false ;; esac
+				sketchybar --trigger ]] .. event_name .. [[ "INFO=$cam" --trigger ]] .. mod.mic_event .. [[ "INFO=$mic"
 			done
     ) > /dev/null 2>&1 &
     echo $! > ${TMPDIR}/sketchybar/camera_pids;
@@ -61,6 +64,8 @@ local function updateState(state)
 end
 
 function mod.load()
+	sbar.add("event", mod.event)
+	sbar.add("event", mod.mic_event)
 	loadStream(mod.event)
 
 	mod.item = sbar.add("item", mod.properties)
