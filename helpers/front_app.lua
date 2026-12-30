@@ -5,129 +5,129 @@ local app_icons = require("helpers.app_icons")
 local M = {}
 
 local function sameFrame(a, b)
-	return a.x == b.x and a.y == b.y and a.w == b.w and a.h == b.h
+  return a.x == b.x and a.y == b.y and a.w == b.w and a.h == b.h
 end
 
 local function update(item, app)
-	sbar.exec((execs.yabai or "yabai") .. " -m query --windows --space", function(windows)
-		local label = app
-		local focused
-		if type(windows) == "table" then
-			for _, w in ipairs(windows) do
-				if w["has-focus"] then
-					focused = w
-					break
-				end
-			end
-		end
+  sbar.exec((execs.yabai or "yabai") .. " -m query --windows --space", function(windows)
+    local label = app
+    local focused
+    if type(windows) == "table" then
+      for _, w in ipairs(windows) do
+        if w["has-focus"] then
+          focused = w
+          break
+        end
+      end
+    end
 
-		if focused then
-			app = app or focused.app
-			label = app
-			local index = focused["stack-index"] or 0
-			if index > 0 then
-				local count = 0
-				for _, w in ipairs(windows) do
-					if (w["stack-index"] or 0) > 0 and sameFrame(w.frame, focused.frame) then
-						count = count + 1
-					end
-				end
-				label = string.format("%s  %d/%d", app, index, count)
-			end
-		end
+    if focused then
+      app = app or focused.app
+      label = app
+      local index = focused["stack-index"] or 0
+      if index > 0 then
+        local count = 0
+        for _, w in ipairs(windows) do
+          if (w["stack-index"] or 0) > 0 and sameFrame(w.frame, focused.frame) then
+            count = count + 1
+          end
+        end
+        label = string.format("%s  %d/%d", app, index, count)
+      end
+    end
 
-		if label then
-			item:set({
-				icon = { string = app_icons[app] or app_icons["Default"] },
-				label = { string = label },
-			})
-		end
-	end)
+    if label then
+      item:set({
+        icon = { string = app_icons[app] or app_icons["Default"] },
+        label = { string = label },
+      })
+    end
+  end)
 end
 
 -- ── rift ──────────────────────────────────────────────────────────────────
 
 local function setLabel(item, app, label)
-	if app then
-		item:set({
-			icon = { string = app_icons[app] or app_icons["Default"] },
-			label = { string = label or app },
-		})
-	end
+  if app then
+    item:set({
+      icon = { string = app_icons[app] or app_icons["Default"] },
+      label = { string = label or app },
+    })
+  end
 end
 
 -- Position of window `id` in its rift stack (frames go stale for hidden members)
 local function riftStackPos(node, id)
-	if type(node) ~= "table" then
-		return nil
-	end
-	if (node.layout_kind or ""):find("stack") then
-		-- position from the left, in the order alt - h / l walk the stack
-		local pos, count = nil, 0
-		for _, child in ipairs(node.children or {}) do
-			local w = child.window_id
-			if w then
-				count = count + 1
-				if w.pid == id.pid and w.idx == id.idx then
-					pos = count
-				end
-			end
-		end
-		if pos and count > 1 then
-			return pos, count
-		end
-	end
-	for _, child in ipairs(node.children or {}) do
-		local pos, count = riftStackPos(child, id)
-		if pos then
-			return pos, count
-		end
-	end
+  if type(node) ~= "table" then
+    return nil
+  end
+  if (node.layout_kind or ""):find("stack") then
+    -- position from the left, in the order alt - h / l walk the stack
+    local pos, count = nil, 0
+    for _, child in ipairs(node.children or {}) do
+      local w = child.window_id
+      if w then
+        count = count + 1
+        if w.pid == id.pid and w.idx == id.idx then
+          pos = count
+        end
+      end
+    end
+    if pos and count > 1 then
+      return pos, count
+    end
+  end
+  for _, child in ipairs(node.children or {}) do
+    local pos, count = riftStackPos(child, id)
+    if pos then
+      return pos, count
+    end
+  end
 end
 
 local function riftUpdate(item, app)
-	sbar.exec(execs.rift .. " query layout 2>/dev/null", function(layout)
-		local focused = type(layout) == "table" and layout.focused_window
-		sbar.exec(execs.rift .. " query workspaces 2>/dev/null", function(workspaces)
-			if type(workspaces) == "table" then
-				for _, ws in ipairs(workspaces) do
-					for _, w in ipairs(ws.is_active and ws.windows or {}) do
-						if w.is_focused then
-							app = app or w.app_name
-						end
-					end
-				end
-			end
-			local pos, count
-			if focused then
-				pos, count = riftStackPos(layout.container_tree, focused)
-			end
-			setLabel(item, app, pos and app and string.format("%s  %d/%d", app, pos, count) or app)
-		end)
-	end)
+  sbar.exec(execs.rift .. " query layout 2>/dev/null", function(layout)
+    local focused = type(layout) == "table" and layout.focused_window
+    sbar.exec(execs.rift .. " query workspaces 2>/dev/null", function(workspaces)
+      if type(workspaces) == "table" then
+        for _, ws in ipairs(workspaces) do
+          for _, w in ipairs(ws.is_active and ws.windows or {}) do
+            if w.is_focused then
+              app = app or w.app_name
+            end
+          end
+        end
+      end
+      local pos, count
+      if focused then
+        pos, count = riftStackPos(layout.container_tree, focused)
+      end
+      setLabel(item, app, pos and app and string.format("%s  %d/%d", app, pos, count) or app)
+    end)
+  end)
 end
 
 function M.attach(item)
-	if config.window_manager == "rift" then
-		for _, event in ipairs({ "rift_focus_changed", "rift_layout_changed" }) do
-			sbar.add("event", event)
-		end
-		item:subscribe("front_app_switched", function(env)
-			riftUpdate(item, env.INFO)
-		end)
-		item:subscribe({ "rift_focus_changed", "rift_layout_changed" }, function()
-			riftUpdate(item, nil)
-		end)
-		return
-	end
+  if config.window_manager == "rift" then
+    for _, event in ipairs({ "rift_focus_changed", "rift_layout_changed" }) do
+      sbar.add("event", event)
+    end
+    item:subscribe("front_app_switched", function(env)
+      riftUpdate(item, env.INFO)
+    end)
+    item:subscribe({ "rift_focus_changed", "rift_layout_changed" }, function()
+      riftUpdate(item, nil)
+    end)
+    return
+  end
 
-	sbar.add("event", "window_focus") -- triggered by the window_focused signal in yabairc
-	item:subscribe("front_app_switched", function(env)
-		update(item, env.INFO)
-	end)
-	item:subscribe("window_focus", function()
-		update(item, nil)
-	end)
+  sbar.add("event", "window_focus") -- triggered by the window_focused signal in yabairc
+  item:subscribe("front_app_switched", function(env)
+    update(item, env.INFO)
+  end)
+  item:subscribe("window_focus", function()
+    update(item, nil)
+  end)
 end
 
 return M
