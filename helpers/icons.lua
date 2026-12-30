@@ -1,5 +1,5 @@
 return {
-	nerd_font = "JetBrainsMonoNL Nerd Font", -- for glyphs SF Symbols lacks (agents, ethernet)
+	nerd_font = "JetBrainsMonoNL Nerd Font", -- for glyphs SF Symbols lacks (Bluetooth, ethernet)
 	logo = {
 		cmd = "􀆔",
 		apple = "􀣺",
@@ -66,15 +66,6 @@ return {
 		pause = "􀊆",
 		play = "􀊄",
 	},
-	-- Same glyphs as herdr/agent-icons.sh so the bar matches the herdr sidebar.
-	agents = {
-		working = "\u{edf7}",
-		blocked = "\u{f169d}",
-		done = "\u{f171a}",
-		idle = "\u{f16a0}",
-		unknown = "\u{f16a2}",
-		none = "\u{f16a7}",
-	},
 	-- Focus modes, keyed by the SF Symbol name macOS gives each mode
 	focus = {
 		off = "\u{1001B9}", -- moon
@@ -92,9 +83,6 @@ return {
 		off = "\u{100E18}", -- cup.and.saucer
 		on = "\u{100E19}", -- cup.and.saucer.fill
 	},
-	dot = "\u{100001}", -- circle.fill: status dot in popup rows
-	servers = "\u{F048B}", -- Nerd Font md-server
-	reminders = "\u{F0AE}", -- Nerd Font fa-tasks
 	pkg = "􀐛",
 	user = "􀅷",
 	control_center = "􀜊",

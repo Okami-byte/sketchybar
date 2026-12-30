@@ -41,7 +41,7 @@ The small arrow on the right keeps two things out of sight.
 
 **Tucked in `items/`, off by default**
 
-A few more items are there if you want them: coding agent status (tmux, herdr or Rex), home server health with NetBird, Reminders due today, the current Focus mode, and a keep-awake toggle. Add any of them to `items/init.lua` next to the others. I honestly thought they were cool, but the bluetooth bit suits my style the best. Yes, those are all *vibe coded* as I don't care too much about that for fun little projects.
+Two more items are there if you want them: the current Focus mode, and a keep-awake toggle. Add any of them to `items/init.lua` next to the others. I honestly thought they were cool, but the bluetooth bit suits my style the best. Yes, those are both *vibe coded* as I don't care too much about that for fun little projects.
 
 ## Installation
 

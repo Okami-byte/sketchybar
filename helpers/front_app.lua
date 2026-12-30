@@ -1,5 +1,4 @@
--- Front-app item behaviour shared by items/spaces.lua and items/spaces_icons.lua
--- (yabai and rift).
+-- Front-app item behaviour for items/spaces.lua (yabai and rift).
 --
 -- Shows the focused app's icon and name. When the focused window is part of a
 -- stack, the label gets its position appended, e.g. "kitty  2/3".
