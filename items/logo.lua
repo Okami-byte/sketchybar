@@ -70,14 +70,18 @@ local function toggleMenus(menus, spaces)
   mod.state.show_menus = toggle(mod.state.show_menus)
 
   if mod.state.show_menus then
-    sequencedAnimation(mod.item, "tanh", 15, mod.properties.menus.static, mod.properties.menus.anim,
+    sequencedAnimation(mod.item, "tanh", 20, mod.properties.menus.static, mod.properties.menus.anim,
       mod.properties.menus.static_after, true)
+    spaces.show(false)
   else
-    sequencedAnimation(mod.item, "tanh", 15, mod.properties.space.static, mod.properties.space.anim, nil, true)
+    sequencedAnimation(mod.item, "tanh", 20, mod.properties.space.static, mod.properties.space.anim, nil, true)
+    menus.show(false)
   end
 
-  spaces.show(not mod.state.show_menus) -- display spaces
-  menus.show(mod.state.show_menus) -- display menus
+  sbar.delay(20 / 60, function()
+    spaces.show(not mod.state.show_menus) -- display spaces
+    menus.show(mod.state.show_menus) -- display menus
+  end)
 end
 
 local function mouseClick(menus, spaces)
