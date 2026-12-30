@@ -354,8 +354,7 @@ function mod.isDarkMode()
 	return shellEval("defaults read -g AppleInterfaceStyle 2>/dev/null") == "Dark"
 end
 
--- Picks the palette name from config: auto switching uses theme_dark/theme_light,
--- otherwise the fixed `theme` is used
+-- theme_dark / theme_light with auto_theme, theme otherwise
 function mod.resolveThemeName(cfg)
 	if cfg.auto_theme then
 		return mod.isDarkMode() and cfg.theme_dark or cfg.theme_light

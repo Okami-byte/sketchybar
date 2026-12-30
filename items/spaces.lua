@@ -1,7 +1,7 @@
 local mod = {}
 local app_icons = require("helpers.app_icons")
 
-local SUPERSCRIPTS = {
+local superscripts = {
 	["0"] = "⁰",
 	["1"] = "¹",
 	["2"] = "²",
@@ -14,15 +14,15 @@ local SUPERSCRIPTS = {
 	["9"] = "⁹",
 }
 
-local function to_superscript(num)
+local function toSuperscript(num)
 	return tostring(num):gsub(".", function(d)
-		return SUPERSCRIPTS[d] or d
+		return superscripts[d] or d
 	end)
 end
 
-local function to_formatted_icon(app, count)
+local function formattedIcon(app, count)
 	local icon = app_icons[app] or app_icons["Default"]
-	local prefix = count > 1 and (to_superscript(count) .. " ") or ""
+	local prefix = count > 1 and (toSuperscript(count) .. " ") or ""
 	return prefix .. icon
 end
 
@@ -116,8 +116,6 @@ end
 
 -- Show / hide all space items
 function mod.show(bool)
-	-- Remembered so refreshes that come in while the menus are out (a space
-	-- switch, a window change) don't bring the spaces back.
 	mod.hidden = not bool
 	perfbc()
 	mod.items["separator"]:set({ drawing = bool })
@@ -164,7 +162,7 @@ local function yabaiWindowChange(item, space_index)
 		local icon_strip = ""
 
 		for k, v in pairs(env.INFO.apps) do
-			icon_strip = icon_strip .. to_formatted_icon(k, v) .. " "
+			icon_strip = icon_strip .. formattedIcon(k, v) .. " "
 			c = c + 1
 		end
 
@@ -276,11 +274,9 @@ local function loadYabaiSpaces(zones)
 end
 
 -- ─── Rift ───────────────────────────────────────────────────────────────────
--- Driven by rift's events (rift/config.toml run_on_start turns them into
--- sketchybar triggers). Workspaces 1-3 always show; the rest only while they
--- hold windows or are active.
+-- Workspaces 1-3 always show, the rest only with windows or focus
 
-local RIFT_KEEP = 3
+local rift_keep = 3
 
 local function riftCountApps(windows)
 	local apps, c = {}, 0
@@ -304,7 +300,7 @@ local function riftIconStrip(apps)
 	table.sort(names)
 	local strip = ""
 	for _, app in ipairs(names) do
-		strip = strip .. to_formatted_icon(app, apps[app]) .. " "
+		strip = strip .. formattedIcon(app, apps[app]) .. " "
 	end
 	return strip:match("^(.-)%s*$")
 end
@@ -313,7 +309,7 @@ local function riftUpdateItem(item, ws)
 	local apps, c = riftCountApps(ws.windows)
 	local selected = ws.is_active == true
 	local was_drawn = item.state.drawn
-	local drawn = ws.index < RIFT_KEEP or c > 0 or selected
+	local drawn = ws.index < rift_keep or c > 0 or selected
 
 	item.state.apps = apps
 	item.state.appc = c
@@ -327,8 +323,7 @@ local function riftUpdateItem(item, ws)
 		return
 	end
 
-	-- Menus are out: keep the state current but leave the item hidden;
-	-- mod.show(true) draws it again with the right width.
+	-- Menus are out: keep the state, stay hidden
 	if mod.hidden then
 		item:set({
 			label = { string = riftIconStrip(apps) },
@@ -368,9 +363,7 @@ local function loadRiftSpaces(zones)
 		sbar.add("event", event)
 	end
 
-	-- One item per rift workspace: keep in sync with default_workspace_count in
-	-- rift/config.toml. (Not asked from rift: rift-cli blocks while rift is starting,
-	-- which would hang the bar's load.)
+	-- Same count as default_workspace_count in rift/config.toml (rift-cli blocks while rift starts)
 	local count = 9
 	mod.space_count = count
 
@@ -380,12 +373,12 @@ local function loadRiftSpaces(zones)
 			"space." .. i,
 			mergeTables(mod.properties.space, {
 				associated_display = "active",
-				drawing = i <= RIFT_KEEP,
+				drawing = i <= rift_keep,
 				icon = { string = i },
 			})
 		)
 
-		item.state = { apps = {}, appc = 0, selected = false, drawn = i <= RIFT_KEEP }
+		item.state = { apps = {}, appc = 0, selected = false, drawn = i <= rift_keep }
 
 		mod.items[i] = item
 		zones.brackets.spaces[i] = item

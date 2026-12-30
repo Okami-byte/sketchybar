@@ -103,12 +103,7 @@ function cmdPath(cmd)
 	return result
 end
 
--- Clicks the first macOS menu bar extra found from a list of AXIdentifiers,
--- e.g. { "com.apple.menuextra.focusmode", "com.apple.menuextra.controlcenter" }.
--- On macOS 27 the system extras belong to MenuBarAgent, which the menus
--- helper can't see; matching on the identifier also survives reordering.
--- With `option` set, Option is held during the click (e.g. the Sound extra
--- then lists input devices).
+-- Clicks the first menu bar extra found (MenuBarAgent owns them on macOS 27)
 function clickMenuExtra(identifiers, option)
 	local wanted = {}
 	for _, id in ipairs(identifiers) do

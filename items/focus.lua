@@ -1,19 +1,9 @@
--- Focus / Do Not Disturb: shows which Focus mode is on, in the mode's own
--- icon and color, or a dim moon when none is.
---
--- Reads macOS's own Focus files straight from Lua (no subprocess, no watcher):
---   Assertions.json         which mode is on right now
---   ModeConfigurations.json each mode's SF Symbol and tint color
--- Checked every few seconds and on wake. Needs Full Disk Access for sketchybar.
--- A Focus turned on by a schedule may not show up here (macOS keeps those
--- elsewhere); ones turned on by hand, by a shortcut or by "smart" triggers do.
---
--- Click: open the Focus menu (its menu bar item if shown, else Control Center).
+-- Focus mode, read from macOS's DoNotDisturb files (needs Full Disk Access)
 
 local mod = {}
 
-local DB = os.getenv("HOME") .. "/Library/DoNotDisturb/DB/"
-local UPDATE_FREQ = 5 -- seconds
+local db_path = os.getenv("HOME") .. "/Library/DoNotDisturb/DB/"
+local update_freq = 5 -- seconds
 
 local function readFile(path)
 	local f = io.open(path, "r")
@@ -25,14 +15,13 @@ local function readFile(path)
 	return s
 end
 
--- Mode id of the Focus that is on, or nil. Only the active records matter:
--- the file also keeps a history of ended ones under other keys.
+-- Active mode id; the file also keeps ended ones
 local warned = false
 local function activeMode()
-	local s = readFile(DB .. "Assertions.json")
+	local s = readFile(db_path .. "Assertions.json")
 	if not s and not warned then
 		warned = true
-		log("focus", "Can't read " .. DB .. "Assertions.json: give sketchybar Full Disk Access")
+		log("focus", "Can't read " .. db_path .. "Assertions.json: give sketchybar Full Disk Access")
 	end
 	local active = s and s:match('"storeAssertionRecords"%s*:%s*(%b[])')
 	return active and active:match('"assertionDetailsModeIdentifier"%s*:%s*"([^"]+)"')
@@ -41,7 +30,7 @@ end
 -- { [mode id] = { symbol = "moon.fill", tint = "systemIndigoColor" } }
 local function modeStyles()
 	local styles = {}
-	local s = readFile(DB .. "ModeConfigurations.json") or ""
+	local s = readFile(db_path .. "ModeConfigurations.json") or ""
 	for m in s:gmatch('"mode"%s*:%s*(%b{})') do
 		local id = m:match('"modeIdentifier"%s*:%s*"([^"]+)"')
 		if id then
@@ -77,7 +66,7 @@ function mod.setup(icons, palette)
 
 	mod.properties = {
 		position = "right",
-		update_freq = UPDATE_FREQ,
+		update_freq = update_freq,
 		icon = {
 			string = icons.focus.off,
 			color = palette.text.muted,

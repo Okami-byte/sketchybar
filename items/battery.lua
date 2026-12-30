@@ -2,17 +2,18 @@ local popup = require("helpers/popup")
 
 local mod = {}
 
-local popup_width = 220
-
 -- Setup
 function mod.setup(icons, palette)
+	mod.config = {
+		popup_width = 220,
+	}
+
 	mod.properties = {
 		position = "right",
 		icon = {
 			string = icons.battery.p100,
 			font = { style = "Regular", size = 16.0 },
 		},
-		popup = { align = "center" },
 	}
 	return mod
 end
@@ -69,37 +70,14 @@ local function update(item, icons, palette)
 	end
 end
 
-local function add_popup_items(item)
-	mod.percentage = sbar.add("item", {
-		position = "popup." .. item.name,
-		icon = { align = "left", string = "Percentage:", width = popup_width / 2 },
-		label = { align = "right", string = "…", width = popup_width / 2 },
-		background = { color = 0x00000000 },
-	})
-
-	mod.remaining = sbar.add("item", {
-		position = "popup." .. item.name,
-		icon = { align = "left", string = "Time remaining:", width = popup_width / 2 },
-		label = { align = "right", string = "…", width = popup_width / 2 },
-		background = { color = 0x00000000 },
-	})
-
-	mod.condition = sbar.add("item", {
-		position = "popup." .. item.name,
-		icon = { align = "left", string = "Battery condition:", width = popup_width / 2 },
-		label = { align = "right", string = "…", width = popup_width / 2 },
-		background = { color = 0x00000000 },
-	})
-
-	mod.capacity = sbar.add("item", {
-		position = "popup." .. item.name,
-		icon = { align = "left", string = "Maximum capacity:", width = popup_width / 2 },
-		label = { align = "right", string = "…", width = popup_width / 2 },
-		background = { color = 0x00000000 },
-	})
+local function addPopupItems(item)
+	mod.percentage = popup.row(item, "Percentage:", mod.config.popup_width)
+	mod.remaining = popup.row(item, "Time remaining:", mod.config.popup_width)
+	mod.condition = popup.row(item, "Battery condition:", mod.config.popup_width)
+	mod.capacity = popup.row(item, "Maximum capacity:", mod.config.popup_width)
 end
 
-local function fetch_details()
+local function fetchDetails()
 	sbar.exec("pmset -g batt", function(batt_info)
 		local found, _, charge = batt_info:find("(%d+)%%")
 		mod.percentage:set({ label = { string = found and (charge .. "%") or "N/A" } })
@@ -126,26 +104,13 @@ function mod.load(icons, palette)
 	local percentage = tonumber(shellEval('pmset -g batt | grep -Eo "[0-9]+%" | cut -d% -f1'))
 	if percentage then
 		mod.item = sbar.add("item", mergeTables(mod.properties, { label = { string = percentage .. " %" } }, false))
-		popup.register(mod.item)
-
-		mod.item:set({
-			popup = {
-				background = {
-					color = palette.popup.background,
-					corner_radius = 10,
-					border_width = 1,
-					border_color = palette.zone.border,
-				},
-			},
-		})
-
-		add_popup_items(mod.item)
+		popup.attach(mod.item, palette)
+		addPopupItems(mod.item)
 
 		mod.item:subscribe({ "power_source_change", "routine", "forced" }, update(mod.item, icons, palette))
 		mod.item:subscribe("mouse.clicked", function(env)
-			popup.toggle(mod.item, fetch_details)
+			popup.toggle(mod.item, fetchDetails)
 		end)
-		popup.auto_hide(mod.item)
 	else
 		log("battery", "No battery detected.")
 	end

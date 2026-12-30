@@ -5,8 +5,7 @@ function mod.setup(bar, icons, palette)
 	mod.config = {
 		artw_height = bar.config.height - 8,
 		info_width = 110,
-		-- sketchybar won't scroll a label whose max_chars-truncated text is wider than
-		-- its fixed width, so leave room for 14 wide (all-caps) characters.
+		-- Room for 14 wide characters, or sketchybar won't scroll the label
 		info_chars = 14,
 		title_margin = bar.config.height / 3.2,
 	}
@@ -223,9 +222,7 @@ local function hoverToggle(items)
 		for _, v in pairs(items) do
 			v:set({ scroll_texts = hovering })
 		end
-		-- sketchybar only starts a scroll every 15th tick of an item's counter, and
-		-- hover resets it only for the item under the mouse. Both lines share one
-		-- hover box, so fire an event that resets both counters.
+		-- Both lines share one hover box: reset both scroll counters
 		if hovering then
 			sbar.trigger("player_hover")
 		end

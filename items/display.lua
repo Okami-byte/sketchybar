@@ -25,7 +25,7 @@ function mod.setup(items, icons)
   return mod
 end
 
-local function bd_update(item)
+local function bdUpdate(item)
   return function(env)
     sbar.exec("pgrep BetterDisplay", function(result, exit_code)
       if exit_code ~= 0 then
@@ -65,8 +65,8 @@ function mod.load()
       sbar.exec(execs.bd_cli .. " toggle --appmenu")
     end)
 
-    mod.item:subscribe({ "display_change", "forced", "system_woke" }, bd_update(mod.item))
-    bd_update(mod.item)({})
+    mod.item:subscribe({ "display_change", "forced", "system_woke" }, bdUpdate(mod.item))
+    bdUpdate(mod.item)({})
   else
     mod.item:subscribe("mouse.clicked", function(env)
       clickMenuExtra(menu_items.display.ids)

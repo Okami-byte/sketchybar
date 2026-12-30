@@ -1,10 +1,4 @@
--- Front-app item behaviour for items/spaces.lua (yabai and rift).
---
--- Shows the focused app's icon and name. When the focused window is part of a
--- stack, the label gets its position appended, e.g. "kitty  2/3".
--- Updates on front_app_switched and on the window manager's focus events
--- (yabairc's window_focus signal, rift's focused_window_changed / layout_changed),
--- so cycling through a stack of the same app updates too.
+-- Front app: icon, name and stack position (yabai and rift)
 
 local app_icons = require("helpers.app_icons")
 
@@ -62,8 +56,7 @@ local function setLabel(item, app, label)
 	end
 end
 
--- The stack holding window `id` in rift's layout tree: returns position, count.
--- (Frames can't be used: rift parks hidden stack members without updating them.)
+-- Position of window `id` in its rift stack (frames go stale for hidden members)
 local function riftStackPos(node, id)
 	if type(node) ~= "table" then
 		return nil

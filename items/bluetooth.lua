@@ -1,11 +1,9 @@
--- Bluetooth: blue 󰂯 when on, red 󰂲 when off. Reads state with blueutil.
--- Left or right click: the native Bluetooth menu (Control Center when it's hidden).
 local mod = {}
-
-local EVENT = "bluetooth_change"
 
 -- Setup
 function mod.setup(icons, palette)
+	mod.event = "bluetooth_change"
+
 	mod.properties = {
 		position = "right",
 		update_freq = 10, -- blueutil has no change notifications
@@ -22,7 +20,7 @@ function mod.setup(icons, palette)
 	return mod
 end
 
-local function set_power_state(on, icons, palette)
+local function setPowerState(on, icons, palette)
 	mod.item:set({
 		icon = {
 			string = on and icons.bluetooth.on or icons.bluetooth.off,
@@ -34,7 +32,7 @@ end
 local function update(icons, palette)
 	return function()
 		sbar.exec(execs.blueutil .. " -p", function(result)
-			set_power_state(result:match("1") ~= nil, icons, palette)
+			setPowerState(result:match("1") ~= nil, icons, palette)
 		end)
 	end
 end
@@ -45,8 +43,8 @@ function mod.load(icons, palette)
 
 	local refresh = update(icons, palette)
 
-	sbar.add("event", EVENT)
-	mod.item:subscribe({ "routine", "forced", "system_woke", EVENT }, refresh)
+	sbar.add("event", mod.event)
+	mod.item:subscribe({ "routine", "forced", "system_woke", mod.event }, refresh)
 
 	mod.item:subscribe("mouse.clicked", function()
 		clickMenuExtra(menu_items.bluetooth.ids)
