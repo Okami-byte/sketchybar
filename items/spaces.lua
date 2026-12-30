@@ -116,6 +116,9 @@ end
 
 -- Show / hide all space items
 function mod.show(bool)
+	-- Remembered so refreshes that come in while the menus are out (a space
+	-- switch, a window change) don't bring the spaces back.
+	mod.hidden = not bool
 	perfbc()
 	mod.items["separator"]:set({ drawing = bool })
 
@@ -128,14 +131,14 @@ function mod.show(bool)
 		for i = 1, mod.space_count do
 			local item = mod.items[i]
 			local on = bool and item.state.drawn ~= false
-			sequencedAnimation(item, "tanh", 30, on and { drawing = true } or nil, {
+			sequencedAnimation(item, "tanh", 20, on and { drawing = true } or nil, {
 				width = on and "dynamic" or 0,
 				label = { width = (on and item.state.appc > 0 and not item.state.selected) and "dynamic" or 0 },
 			}, { drawing = on }, true)
 		end
 	elseif config.window_manager == "yabai" then
 		for i = 1, mod.space_count do
-			sequencedAnimation(mod.items[i], "tanh", 30, bool and {drawing = true } or nil, {
+			sequencedAnimation(mod.items[i], "tanh", 20, bool and {drawing = true } or nil, {
 				width = bool and "dynamic" or 0,
 				label = {
 					width = (bool and mod.items[i].state.appc > 0 and not mod.items[i].state.selected) and "dynamic"
@@ -148,7 +151,7 @@ function mod.show(bool)
 	else
 		for _, item in pairs(mod.items) do
 			if type(item) == "table" and item.state then
-				sequencedAnimation(item, "tanh", 30, nil, {
+				sequencedAnimation(item, "tanh", 20, nil, {
 					width = bool and "dynamic" or 0,
 					label = { width = (bool and item.state.appc > 0 and not item.state.selected) and "dynamic" or 0 },
 				}, not bool and { drawing = false } or nil, true)
@@ -411,6 +414,17 @@ local function riftUpdateItem(item, ws)
 		if was_drawn ~= false then
 			item:set({ drawing = false })
 		end
+		return
+	end
+
+	-- Menus are out: keep the state current but leave the item hidden;
+	-- mod.show(true) draws it again with the right width.
+	if mod.hidden then
+		item:set({
+			label = { string = riftIconStrip(apps) },
+			icon = { highlight = selected },
+			background = { drawing = not selected and c > 0 },
+		})
 		return
 	end
 

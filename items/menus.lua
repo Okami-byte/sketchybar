@@ -78,7 +78,7 @@ function mod.show(bool)
 	else -- Set all to false otherwise
 		perfbc() -- PERF: bundle instructions
 		for _, item in pairs(mod.items) do
-			sequencedAnimation(item, "linear", 15, nil, {
+			sequencedAnimation(item, "tanh", 20, nil, {
 				icon = { width = 0 },
 			}, {
 				drawing = false,
@@ -100,7 +100,7 @@ function mod.update(anim)
 				return
 			end
 
-			sequencedAnimation(mod.items[i], "linear", 15, { -- Set icon as menu name
+			sequencedAnimation(mod.items[i], "tanh", 20, { -- Set icon as menu name
 				drawing = true,
 				icon = { string = menu_str },
 			}, {
