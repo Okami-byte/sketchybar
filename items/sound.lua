@@ -1,5 +1,16 @@
 local mod = {}
 
+local devices = {
+	["AirPods Max"] = "􀺹",
+	["Noise Eliminator"] = "􀺹",
+	["AirPods2"] = "􀟥",
+	["AirPods Pro"] = "􁄡",
+	["Scarlett 2i2 USB"] = "􀑫",
+	["Moon Pods"] = "􀪷",
+	["Headphone"] = "􀟶",
+	["Klipsch R-15PM"] = "􀝏",
+}
+
 -- Setup
 function mod.setup(items, icons, palette)
 	mod.properties = {
@@ -125,40 +136,21 @@ local function update(items, item, slider, icons, palette)
 		end
 
 		sbar.exec("SwitchAudioSource -t output -c", function(result)
-			local device = result:sub(1, -2)
-			local known_device = true
+			local device_icon = devices[result:sub(1, -2)]
 
-			if device == "AirPods Max" or device == "Noise Eliminator" then
-				item_properties.label.string = "􀺹"
-			elseif device == "AirPods2" then
-				item_properties.label.string = "􀟥"
-			elseif device == "AirPods Pro" then
-				item_properties.label.string = "􁄡"
-			elseif device == "Scarlett 2i2 USB" then
-				item_properties.label.string = "􀑫"
-			elseif device == "Moon Pods" then
-				item_properties.label.string = "􀪷"
-			elseif device == "Headphone" then
-				item_properties.label.string = "􀟶"
-			elseif device == "Klipsch R-15PM" then
-				item_properties.label.string = "􀝏"
-			else
-				known_device = false
-				if volume == 0 then
-					item_properties.label.string = icons.speaker.muted
-				elseif volume < 25 then
-					item_properties.label.string = icons.speaker.quiet
-				elseif volume < 50 then
-					item_properties.label.string = icons.speaker.mid
-				elseif volume < 75 then
-					item_properties.label.string = icons.speaker.normal
-				else
-					item_properties.label.string = icons.speaker.loud
-				end
-			end
-
-			if known_device then
+			if device_icon then
+				item_properties.label.string = device_icon
 				item_properties.icon.string = ""
+			elseif volume == 0 then
+				item_properties.label.string = icons.speaker.muted
+			elseif volume < 25 then
+				item_properties.label.string = icons.speaker.quiet
+			elseif volume < 50 then
+				item_properties.label.string = icons.speaker.mid
+			elseif volume < 75 then
+				item_properties.label.string = icons.speaker.normal
+			else
+				item_properties.label.string = icons.speaker.loud
 			end
 
 			local item_anim_property = nil

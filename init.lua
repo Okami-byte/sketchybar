@@ -4,19 +4,15 @@ require("helpers")
 -- Globals
 os_version = macOSversion()
 
--- Native menu bar extras, clicked with clickMenuExtra(item.ids). `ids` are
--- AXIdentifiers tried in order; the first one present in the menu bar wins.
--- A module set to "Don't Show in Menu Bar" has no extra to click, so each
--- ends with Control Center, which holds the same controls.
--- `alias` is the window name sketchybar's alias items use (controls.lua).
-local CONTROL_CENTER = "com.apple.menuextra.controlcenter"
+-- Native menu bar extras: AXIdentifiers tried in order, Control Center last
+local control_center_id = "com.apple.menuextra.controlcenter"
 local function extra(ids, alias)
-	table.insert(ids, CONTROL_CENTER)
+	table.insert(ids, control_center_id)
 	return { ids = ids, alias = alias }
 end
 
 menu_items = {
-	control_center = { ids = { CONTROL_CENTER }, alias = "Control Center,BentoBox-0" },
+	control_center = { ids = { control_center_id }, alias = "Control Center,BentoBox-0" },
 	clock = extra({ "com.apple.menuextra.clock" }),
 	sound = extra({ "com.apple.menuextra.sound" }, "Control Center,Sound"),
 	video = extra({ "com.apple.menuextra.audiovideo" }),
@@ -69,8 +65,7 @@ execs = mergeTables({
 	blueutil = cmdPath("blueutil") or "/opt/homebrew/bin/blueutil",
 }, config.execs)
 
--- "auto": follow whichever window manager scripts/wm.sh reports (it switches
--- between yabai and rift and reloads the bar)
+-- "auto": the window manager scripts/wm.sh reports
 if config.window_manager == "auto" then
 	local wm = shellEval(os.getenv("HOME") .. "/.dotfiles/scripts/wm.sh current 2>/dev/null"):match("%a+")
 	config.window_manager = wm or "yabai"
@@ -90,8 +85,7 @@ bar.load()
 items.load(zones, icons, palette)
 zones.load(icons)
 
--- Reload the bar when macOS switches between light and dark mode, so the
--- palette is picked again from theme_light / theme_dark
+-- Follow macOS light / dark mode
 if config.auto_theme then
 	sbar.add("event", "appearance_change", "AppleInterfaceThemeChangedNotification")
 	local watcher = sbar.add("item", "appearance_watcher", { drawing = false, updates = true })

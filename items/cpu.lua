@@ -1,13 +1,5 @@
 local mod = {}
 
--- Layout (left to right, right of the notch):
---   top:    "<top process>" label spanning the whole widget
---   bottom: "<load>%" then the load graph
-local GRAPH_WIDTH = 100
-local PERCENT_WIDTH = 28
-local GAP = 2
-local WIDGET_WIDTH = PERCENT_WIDTH + GAP + GRAPH_WIDTH
-
 -- Setup
 function mod.setup(bar, palette)
 	local graph_margin = math.floor(bar.config.height / 8)
@@ -15,7 +7,11 @@ function mod.setup(bar, palette)
 	mod.config = {
 		graph_margin = graph_margin,
 		update_freq = config.cpu_update_freq or 2,
+		graph_width = 100,
+		percent_width = 28,
+		gap = 2,
 	}
+	mod.config.widget_width = mod.config.percent_width + mod.config.gap + mod.config.graph_width
 
 	mod.properties = {
 		percent = {
@@ -30,7 +26,7 @@ function mod.setup(bar, palette)
 				string = "0%",
 				drawing = true,
 				align = "left",
-				width = PERCENT_WIDTH,
+				width = mod.config.percent_width,
 				padding_left = 0,
 				padding_right = 0,
 				font = { family = config.font, style = "Bold", size = 10.0 },
@@ -45,7 +41,7 @@ function mod.setup(bar, palette)
 			drawing = false,
 			updates = "on", -- keep graph history while hidden
 
-			padding_left = GAP,
+			padding_left = mod.config.gap,
 			padding_right = 0,
 			y_offset = -(bar.config.height / 2) + graph_margin + 7,
 
@@ -65,7 +61,7 @@ function mod.setup(bar, palette)
 			drawing = false,
 
 			-- Pulled back over the percent and graph so the text starts at the widget's left edge
-			padding_left = -WIDGET_WIDTH,
+			padding_left = -mod.config.widget_width,
 			padding_right = 0,
 			y_offset = math.floor(bar.config.height / 2) - graph_margin - 5,
 
@@ -75,7 +71,7 @@ function mod.setup(bar, palette)
 				string = "CPU",
 				drawing = true,
 				align = "left",
-				width = WIDGET_WIDTH,
+				width = mod.config.widget_width,
 				padding_left = 0,
 				padding_right = 0,
 				color = palette.text.subtle,
@@ -89,7 +85,7 @@ function mod.setup(bar, palette)
 	return mod
 end
 
-local function load_color(load, palette)
+local function loadColor(load, palette)
 	if load >= 75 then
 		return palette.colors.red
 	elseif load >= 50 then
@@ -106,7 +102,7 @@ end
 function mod.load(separator, palette)
 	-- Order matters: "e" items are laid out left to right as added
 	mod.graph_percent = sbar.add("item", "cpu_percent", mod.properties.percent)
-	mod.graph = sbar.add("graph", "cpu_graph", GRAPH_WIDTH, mod.properties.graph)
+	mod.graph = sbar.add("graph", "cpu_graph", mod.config.graph_width, mod.properties.graph)
 	mod.graph_label = sbar.add("item", "cpu_label", mod.properties.label)
 
 	mod.visible = false
@@ -136,8 +132,7 @@ function mod.load(separator, palette)
 		end
 	end
 
-	-- cpu_load reads CPU ticks from the kernel and fires cpu_update, so
-	-- nothing is spawned per tick. killall clears a copy left by a reload.
+	-- cpu_load fires cpu_update; killall clears a copy left by a reload
 	sbar.exec(
 		"killall cpu_load >/dev/null 2>&1; exec ./helpers/event_providers/cpu_load/bin/cpu_load cpu_update "
 			.. mod.config.update_freq
@@ -154,7 +149,7 @@ function mod.load(separator, palette)
 
 	mod.graph:subscribe("cpu_update", function(env)
 		local load = tonumber(env.total_load)
-		local color = load_color(load, palette)
+		local color = loadColor(load, palette)
 
 		mod.graph:push({ load / 100 })
 		mod.graph:set({ graph = { color = color } })

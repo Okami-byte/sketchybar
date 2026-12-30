@@ -1,74 +1,62 @@
-local M = { _registry = {} }
+local mod = {}
 
-function M.register(item)
-	if item and item.name then
-		M._registry[item.name] = item
-	end
-	return item
-end
+mod.items = {}
 
-local function hide_all_except(target)
-	for name, ref in pairs(M._registry) do
-		if name ~= target.name then
-			pcall(function()
-				ref:set({ popup = { drawing = false } })
-			end)
+local function hideOthers(item)
+	for name, other in pairs(mod.items) do
+		if name ~= item.name then
+			other:set({ popup = { drawing = false } })
 		end
 	end
 end
 
-function M.hide(item)
-	if not item then
-		return
-	end
+function mod.hide(item)
 	item:set({ popup = { drawing = false } })
 end
 
-function M.show(item, on_show)
-	if not item then
-		return
-	end
-	hide_all_except(item)
-	if on_show then
-		on_show()
+function mod.show(item, onShow)
+	hideOthers(item)
+	if onShow then
+		onShow()
 	end
 	item:set({ popup = { drawing = true } })
 end
 
-function M.toggle(item, on_show)
-	if not item then
-		return
-	end
-	local drawing = item:query().popup.drawing
-	if drawing == "off" then
-		M.show(item, on_show)
+function mod.toggle(item, onShow)
+	if item:query().popup.drawing == "off" then
+		mod.show(item, onShow)
 	else
-		M.hide(item)
+		mod.hide(item)
 	end
 end
 
-function M.auto_hide(bracket, widget)
-	-- If only one argument provided, assume it's the bracket
-	if not widget then
-		widget = bracket
-	end
+function mod.attach(item, palette)
+	mod.items[item.name] = item
 
-	if not bracket then
-		return
-	end
+	item:set({
+		popup = {
+			align = "center",
+			background = {
+				color = palette.popup.background,
+				corner_radius = 10,
+				border_width = 1,
+				border_color = palette.zone.border,
+			},
+		},
+	})
 
-	-- Subscribe mouse.exited.global to the widget (following wifi pattern)
-	widget:subscribe("mouse.exited.global", function(_)
-		M.hide(bracket)
-	end)
-
-	-- These can stay on the bracket
-	bracket:subscribe("front_app_switched", function(_)
-		M.hide(bracket)
-	end)
-	bracket:subscribe("space_change", function(_)
-		M.hide(bracket)
+	item:subscribe({ "mouse.exited.global", "front_app_switched", "space_change" }, function(env)
+		mod.hide(item)
 	end)
 end
 
-return M
+function mod.row(item, title, width)
+	return sbar.add("item", {
+		position = "popup." .. item.name,
+		icon = { align = "left", string = title, width = width / 2 },
+		label = { align = "right", string = "…", width = width / 2 },
+		background = { color = 0x00000000 },
+	})
+end
+
+return mod

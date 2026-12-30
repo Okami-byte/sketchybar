@@ -1,6 +1,4 @@
--- Local overrides layered on top of helpers/icon_map.lua (generated upstream map).
--- Only add apps upstream doesn't map, or where you want a different glyph.
--- Refresh upstream with helpers/update_app_font.sh.
+-- Overrides on top of icon_map.lua (refreshed by helpers/update_app_font.sh)
 local ok, upstream = pcall(require, "helpers.icon_map")
 local icons = ok and upstream or {}
 
