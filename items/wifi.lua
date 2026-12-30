@@ -127,15 +127,17 @@ local function addPopupItems(item, icons)
   mod.router = popup.row(item, "Router:", mod.config.popup_width)
 end
 
+local function setLabel(row)
+  return function(result)
+    row:set({ label = result:match("^(.-)%s*$") })
+  end
+end
+
 local function fetchDetails()
-  sbar.exec("networksetup -getcomputername", function(result)
-    mod.hostname:set({ label = result })
-  end)
+  sbar.exec("networksetup -getcomputername", setLabel(mod.hostname))
   sbar.exec("scutil --nwi | grep -oE -m1 'en[0-9]+'", function(iface)
     local interface = iface:gsub("%s+", "")
-    sbar.exec("ipconfig getifaddr " .. interface, function(result)
-      mod.ip:set({ label = result })
-    end)
+    sbar.exec("ipconfig getifaddr " .. interface, setLabel(mod.ip))
     -- Title row: the SSID on Wi-Fi, the hardware port name (e.g. "Realtek LAN") when wired
     sbar.exec(
       "port=$(networksetup -listallhardwareports | grep -B1 'Device: "
@@ -144,22 +146,16 @@ local function fetchDetails()
         .. 'if [ "$port" = Wi-Fi ]; then networksetup -listpreferredwirelessnetworks '
         .. interface
         .. " | sed -n '2p' | sed 's/^[[:space:]]*//;s/[[:space:]]*$//'; else echo \"$port\"; fi",
-      function(result)
-        mod.ssid:set({ label = result })
-      end
+      setLabel(mod.ssid)
     )
-    sbar.exec("ipconfig getoption " .. interface .. " subnet_mask", function(result)
-      mod.mask:set({ label = result })
-    end)
-    sbar.exec("ipconfig getoption " .. interface .. " router", function(result)
-      mod.router:set({ label = result })
-    end)
+    sbar.exec("ipconfig getoption " .. interface .. " subnet_mask", setLabel(mod.mask))
+    sbar.exec("ipconfig getoption " .. interface .. " router", setLabel(mod.router))
   end)
 end
 
 local function copyLabel(env)
   local label = sbar.query(env.NAME).label.value
-  sbar.exec('echo "' .. label .. '" | pbcopy')
+  sbar.exec("printf '%s' \"" .. label .. '" | pbcopy')
   sbar.set(env.NAME, { label = { string = "􀉁", align = "center" } })
   sbar.delay(1, function()
     sbar.set(env.NAME, { label = { string = label, align = "right" } })
