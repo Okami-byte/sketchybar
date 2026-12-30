@@ -2,98 +2,98 @@ local mod = {}
 
 -- Setup
 function mod.setup(bar, icons, palette)
-	mod.config = {
-		artw_height = bar.config.height - 8,
-		info_width = 110,
-		-- Room for 14 wide characters, or sketchybar won't scroll the label
-		info_chars = 14,
-		title_margin = bar.config.height / 3.2,
-	}
+  mod.config = {
+    artw_height = bar.config.height - 8,
+    info_width = 110,
+    -- Room for 14 wide characters, or sketchybar won't scroll the label
+    info_chars = 14,
+    title_margin = bar.config.height / 3.2,
+  }
 
-	mod.properties = {
-		artwork = {
-			position = "q",
+  mod.properties = {
+    artwork = {
+      position = "q",
 
-			drawing = false,
-			padding_left = 0,
-			padding_right = 52,
+      drawing = false,
+      padding_left = 0,
+      padding_right = 52,
 
-			updates = true,
+      updates = true,
 
-			icon = {
-				padding_right = 0,
-				padding_left = 0,
-				color = palette.text.muted,
-				align = "center",
-			},
+      icon = {
+        padding_right = 0,
+        padding_left = 0,
+        color = palette.text.muted,
+        align = "center",
+      },
 
-			label = { drawing = false },
+      label = { drawing = false },
 
-			background = {
-				drawing = true,
-				image = {
-					border_width = 1,
-					corner_radius = 4,
-					border_color = palette.bar.border,
-				},
-			},
-		},
-		title = {
-			position = "q",
+      background = {
+        drawing = true,
+        image = {
+          border_width = 1,
+          corner_radius = 4,
+          border_color = palette.bar.border,
+        },
+      },
+    },
+    title = {
+      position = "q",
 
-			drawing = false,
+      drawing = false,
 
-			y_offset = (bar.config.height / 2) - mod.config.title_margin,
-			padding_left = -mod.config.info_width,
-			padding_right = 0,
+      y_offset = (bar.config.height / 2) - mod.config.title_margin,
+      padding_left = -mod.config.info_width,
+      padding_right = 0,
 
-			icon = { drawing = false },
+      icon = { drawing = false },
 
-			label = {
-				max_chars = mod.config.info_chars,
-				align = "right",
-				width = mod.config.info_width,
-				font = { size = 10.0, style = "Semibold" },
-			},
+      label = {
+        max_chars = mod.config.info_chars,
+        align = "right",
+        width = mod.config.info_width,
+        font = { size = 10.0, style = "Semibold" },
+      },
 
-			background = { height = 8 },
-		},
-		subtitle = {
-			position = "q",
+      background = { height = 8 },
+    },
+    subtitle = {
+      position = "q",
 
-			drawing = false,
+      drawing = false,
 
-			y_offset = -(bar.config.height / 2) + mod.config.title_margin,
-			padding_left = 0,
-			padding_right = 0,
+      y_offset = -(bar.config.height / 2) + mod.config.title_margin,
+      padding_left = 0,
+      padding_right = 0,
 
-			icon = { drawing = false },
+      icon = { drawing = false },
 
-			label = {
-				color = palette.text.subtle,
-				max_chars = mod.config.info_chars,
-				align = "right",
-				width = mod.config.info_width,
-				font = { size = 9.0, style = "Semibold" },
-			},
+      label = {
+        color = palette.text.subtle,
+        max_chars = mod.config.info_chars,
+        align = "right",
+        width = mod.config.info_width,
+        font = { size = 9.0, style = "Semibold" },
+      },
 
-			background = { height = 8 },
-		},
-	}
+      background = { height = 8 },
+    },
+  }
 
-	mod.event_name = "media_update"
+  mod.event_name = "media_update"
 
-	mod.state = {
-		last_pid = nil,
-		play_refc = 0,
-		last_play = nil,
-	}
+  mod.state = {
+    last_pid = nil,
+    play_refc = 0,
+    last_play = nil,
+  }
 
-	return mod
+  return mod
 end
 
 local function loadStream(event_name)
-	sbar.exec([[
+  sbar.exec([[
     #SKETCHYBAR_MEDIA_STREAM#
 
     lastpid=$(cat ${TMPDIR}/sketchybar/pids 2> /dev/null || echo 0);
@@ -113,57 +113,53 @@ local function loadStream(event_name)
     ) > /dev/null 2>&1 &
     echo $! > ${TMPDIR}/sketchybar/pids;
 	]], function(result, exit_code)
-		log("media-stream", "Exited with code: " .. exit_code)
-	end)
+    log("media-stream", "Exited with code: " .. exit_code)
+  end)
 end
 
 local art_version = 0
 
 local function mediaDecode(artwork, title, subtitle, separator, icons)
-	return function(env)
-		if env.INFO.payload and next(env.INFO.payload) then
-			separator.addRef("media")
+  return function(env)
+    if env.INFO.payload and next(env.INFO.payload) then
+      separator.addRef("media")
 
-			if env.INFO.payload.processIdentifier then
-				mod.state.last_pid = env.INFO.payload.processIdentifier
-			end
+      if env.INFO.payload.processIdentifier then
+        mod.state.last_pid = env.INFO.payload.processIdentifier
+      end
 
-			if env.INFO.payload.playing ~= nil and env.INFO.diff then
-				mod.state.last_play = env.INFO.payload.playing
-				mod.state.play_refc = mod.state.play_refc + 1
+      if env.INFO.payload.playing ~= nil and env.INFO.diff then
+        mod.state.last_play = env.INFO.payload.playing
+        mod.state.play_refc = mod.state.play_refc + 1
 
-				artwork:set({ icon = { string = env.INFO.payload.playing and icons.player.pause or icons.player.play } })
+        artwork:set({ icon = { string = env.INFO.payload.playing and icons.player.pause or icons.player.play } })
 
-				local refc_at_trigger = mod.state.play_refc
-				sbar.delay(5, function()
-					if mod.state.play_refc == refc_at_trigger then
-						artwork:set({ icon = { string = "" } })
-					end
-				end)
-			end
+        local refc_at_trigger = mod.state.play_refc
+        sbar.delay(5, function()
+          if mod.state.play_refc == refc_at_trigger then
+            artwork:set({ icon = { string = "" } })
+          end
+        end)
+      end
 
-			if env.INFO.payload.title then
-				title:set({ drawing = true })
-				title:set({ label = env.INFO.payload.title })
-			end
+      if env.INFO.payload.title then
+        title:set({ drawing = true })
+        title:set({ label = env.INFO.payload.title })
+      end
 
-			if env.INFO.payload.artist then
-				subtitle:set({ drawing = true })
-				subtitle:set({
-					label = env.INFO.payload.artist
-						.. (
-							(env.INFO.payload.album and env.INFO.payload.album ~= "")
-								and (" - " .. env.INFO.payload.album)
-							or ""
-						),
-				})
-			end
+      if env.INFO.payload.artist then
+        subtitle:set({ drawing = true })
+        subtitle:set({
+          label = env.INFO.payload.artist
+            .. ((env.INFO.payload.album and env.INFO.payload.album ~= "") and (" - " .. env.INFO.payload.album) or ""),
+        })
+      end
 
-			if env.INFO.payload.artworkData then
-				artwork:set({ drawing = true })
-				art_version = art_version + 1
-				local this_version = art_version
-				sbar.exec([[
+      if env.INFO.payload.artworkData then
+        artwork:set({ drawing = true })
+        art_version = art_version + 1
+        local this_version = art_version
+        sbar.exec([[
           #mkdir -p ${TMPDIR}/sketchybar
           tmp_file=$(mktemp ${TMPDIR}/sketchybar/cover.XXXXXXXXXX)
 
@@ -189,76 +185,76 @@ local function mediaDecode(artwork, title, subtitle, separator, icons)
 
           printf "%s,%s" "$tmp_file.$ext" $size
           ]], function(result, exit_code)
-					if art_version ~= this_version then
-						return
-					end
-					local path, height, width = table.unpack(strSplit(result, ","))
-					local scale = mod.config.artw_height / height
+          if art_version ~= this_version then
+            return
+          end
+          local path, height, width = table.unpack(strSplit(result, ","))
+          local scale = mod.config.artw_height / height
 
-					artwork:set({
-						icon = { width = width * scale },
-						background = { image = { string = path, scale = scale } },
-					})
+          artwork:set({
+            icon = { width = width * scale },
+            background = { image = { string = path, scale = scale } },
+          })
 
-					sbar.exec('sleep 0.5; rm -rf "' .. path .. '"')
-				end)
-			end
-		elseif mod.state.last_pid then
-			sbar.exec("ps -p " .. mod.state.last_pid, function(result, exit_code)
-				if exit_code > 0 then
-					separator.dropRef("media")
-					artwork:set({ drawing = false })
-					title:set({ drawing = false })
-					subtitle:set({ drawing = false })
-				end
-			end)
-		end
-	end
+          sbar.exec('sleep 0.5; rm -rf "' .. path .. '"')
+        end)
+      end
+    elseif mod.state.last_pid then
+      sbar.exec("ps -p " .. mod.state.last_pid, function(result, exit_code)
+        if exit_code > 0 then
+          separator.dropRef("media")
+          artwork:set({ drawing = false })
+          title:set({ drawing = false })
+          subtitle:set({ drawing = false })
+        end
+      end)
+    end
+  end
 end
 
 local function hoverToggle(items)
-	return function(env)
-		local hovering = (env.SENDER == "mouse.entered")
-		for _, v in pairs(items) do
-			v:set({ scroll_texts = hovering })
-		end
-		-- Both lines share one hover box: reset both scroll counters
-		if hovering then
-			sbar.trigger("player_hover")
-		end
-	end
+  return function(env)
+    local hovering = (env.SENDER == "mouse.entered")
+    for _, v in pairs(items) do
+      v:set({ scroll_texts = hovering })
+    end
+    -- Both lines share one hover box: reset both scroll counters
+    if hovering then
+      sbar.trigger("player_hover")
+    end
+  end
 end
 
 -- Load
 function mod.load(separator, icons)
-	mod.artwork = sbar.add("item", mod.properties.artwork)
-	mod.title = sbar.add("item", mod.properties.title)
-	mod.subtitle = sbar.add("item", mod.properties.subtitle)
+  mod.artwork = sbar.add("item", mod.properties.artwork)
+  mod.title = sbar.add("item", mod.properties.title)
+  mod.subtitle = sbar.add("item", mod.properties.subtitle)
 
-	sbar.add("event", mod.event_name)
-	mod.artwork:subscribe(mod.event_name, mediaDecode(mod.artwork, mod.title, mod.subtitle, separator, icons))
+  sbar.add("event", mod.event_name)
+  mod.artwork:subscribe(mod.event_name, mediaDecode(mod.artwork, mod.title, mod.subtitle, separator, icons))
 
-	mod.artwork:subscribe("mouse.clicked", function(env)
-		sbar.exec(execs.media_control .. " toggle-play-pause")
-	end)
+  mod.artwork:subscribe("mouse.clicked", function(env)
+    sbar.exec(execs.media_control .. " toggle-play-pause")
+  end)
 
-	local display_player = function(env)
-		clickMenuExtra(menu_items.media_player.ids)
-	end
+  local display_player = function(env)
+    clickMenuExtra(menu_items.media_player.ids)
+  end
 
-	mod.title:subscribe("mouse.clicked", display_player)
-	mod.subtitle:subscribe("mouse.clicked", display_player)
+  mod.title:subscribe("mouse.clicked", display_player)
+  mod.subtitle:subscribe("mouse.clicked", display_player)
 
-	sbar.add("event", "player_hover")
-	mod.title:subscribe("player_hover", function() end)
-	mod.subtitle:subscribe("player_hover", function() end)
+  sbar.add("event", "player_hover")
+  mod.title:subscribe("player_hover", function() end)
+  mod.subtitle:subscribe("player_hover", function() end)
 
-	mod.title:subscribe({ "mouse.entered", "mouse.exited" }, hoverToggle({ mod.title, mod.subtitle }))
-	mod.subtitle:subscribe({ "mouse.entered", "mouse.exited" }, hoverToggle({ mod.title, mod.subtitle }))
+  mod.title:subscribe({ "mouse.entered", "mouse.exited" }, hoverToggle({ mod.title, mod.subtitle }))
+  mod.subtitle:subscribe({ "mouse.entered", "mouse.exited" }, hoverToggle({ mod.title, mod.subtitle }))
 
-	loadStream(mod.event_name)
+  loadStream(mod.event_name)
 
-	return mod
+  return mod
 end
 
 return mod
