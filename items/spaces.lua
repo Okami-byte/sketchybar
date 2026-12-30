@@ -136,7 +136,7 @@ function mod.show(bool)
 				label = { width = (on and item.state.appc > 0 and not item.state.selected) and "dynamic" or 0 },
 			}, { drawing = on }, true)
 		end
-	elseif config.window_manager == "yabai" then
+	else
 		for i = 1, mod.space_count do
 			sequencedAnimation(mod.items[i], "tanh", 20, bool and {drawing = true } or nil, {
 				width = bool and "dynamic" or 0,
@@ -147,15 +147,6 @@ function mod.show(bool)
 			}, {
 				drawing = bool,
 			}, true)
-		end
-	else
-		for _, item in pairs(mod.items) do
-			if type(item) == "table" and item.state then
-				sequencedAnimation(item, "tanh", 20, nil, {
-					width = bool and "dynamic" or 0,
-					label = { width = (bool and item.state.appc > 0 and not item.state.selected) and "dynamic" or 0 },
-				}, not bool and { drawing = false } or nil, true)
-			end
 		end
 	end
 	perfec()
@@ -282,87 +273,6 @@ local function loadYabaiSpaces(zones)
 	end)
 
 	require("helpers.front_app").attach(mod.items["front_app"])
-end
-
--- ─── Aerospace ───────────────────────────────────────────────────────────────
-
-local function buildIconStrip(app_list)
-	local strip = ""
-	local c = 0
-	for _, app in ipairs(app_list) do
-		if app ~= "" then
-			strip = strip .. (app_icons[app] or app_icons["Default"]) .. " "
-			c = c + 1
-		end
-	end
-	return strip:match("^(.-)%s*$"), c
-end
-
-local function aerospaceWorkspaceChange(item, space_id)
-	return function(env)
-		local focused = shellEval("aerospace list-workspaces --focused 2>/dev/null")
-		item.state.selected = (focused == space_id)
-
-		local windows_raw = shellEval(
-			string.format("aerospace list-windows --workspace %s --format '%%{app-name}' 2>/dev/null", space_id)
-		)
-
-		local app_list = (windows_raw ~= "") and strSplit(windows_raw, "\n") or {}
-		local icon_strip, c = buildIconStrip(app_list)
-		item.state.appc = c
-
-		local show = not item.state.selected and c > 0
-
-		sequencedAnimation(item, "tanh", 15, { label = { string = icon_strip } }, {
-			icon = { highlight = item.state.selected },
-			label = { width = show and "dynamic" or 0 },
-		}, nil, true)
-	end
-end
-
-local function aerospaceClick(space_id)
-	return function(env)
-		sbar.exec("aerospace workspace " .. space_id)
-	end
-end
-
-local function aerospaceMouseHover(item)
-	return function(env)
-		if item.state.appc > 0 and not item.state.selected then
-			sbar.exec(execs.ft_haptic)
-		end
-	end
-end
-
-local function loadAerospaceSpaces(zones)
-	sbar.add("event", "aerospace_workspace_change")
-
-	local workspaces_raw = shellEval("aerospace list-workspaces --all 2>/dev/null")
-	local workspaces = strSplit(workspaces_raw, "\n")
-
-	local idx = 1
-	for _, space_id in ipairs(workspaces) do
-		if space_id ~= "" then
-			local item = sbar.add(
-				"item",
-				mergeTables(mod.properties.space, {
-					icon = { string = space_id },
-				})
-			)
-
-			item.state = { appc = 0, selected = false }
-
-			mod.items[space_id] = item
-			zones.brackets.spaces[idx] = item
-			idx = idx + 1
-
-			item:subscribe("aerospace_workspace_change", aerospaceWorkspaceChange(item, space_id))
-			item:subscribe("mouse.clicked", aerospaceClick(space_id))
-			item:subscribe("mouse.entered", aerospaceMouseHover(item))
-		end
-	end
-
-	mod.items["separator"] = sbar.add("item", mod.properties.separator)
 end
 
 -- ─── Rift ───────────────────────────────────────────────────────────────────
@@ -525,8 +435,6 @@ end
 function mod.load(zones)
 	if config.window_manager == "yabai" then
 		loadYabaiSpaces(zones)
-	elseif config.window_manager == "aerospace" then
-		loadAerospaceSpaces(zones)
 	elseif config.window_manager == "rift" then
 		loadRiftSpaces(zones)
 	end
