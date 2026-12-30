@@ -9,7 +9,7 @@ A quiet little bar for macOS. Built on [SketchyBar](https://github.com/FelixKrat
 
 ## A closer look
 
-<!-- demo video -->
+https://github.com/user-attachments/assets/afc1d7d5-0375-48a4-ae66-3dc6a513a1ef
 
 ![The bar with the extras out](screenshots/bar-extras.png)
 ![The bar showing app menus and the CPU graph](screenshots/bar-menus-cpu.png)
