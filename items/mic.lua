@@ -16,6 +16,7 @@ function mod.setup(items, icons, palette)
   
   mod.state = {
     muted = false,
+    in_use = false, -- an app is capturing from the mic (Control Center's orange dot)
     volume = 50
   }
 
@@ -39,12 +40,12 @@ local function micUpdate(item,icons,palette)
       elseif volume < 50 then
         properties = { icon = { 
           string = icons.mic.low,
-          color  = palette.colors.purple
+          color  = mod.state.in_use and palette.colors.cyan or palette.colors.purple
         }}
       elseif volume >= 50 then
         properties = { icon = { 
           string = icons.mic.high,
-          color  = palette.colors.purple
+          color  = mod.state.in_use and palette.colors.cyan or palette.colors.purple
         }}
       end
 
@@ -80,6 +81,10 @@ function mod.load(icons,palette)
 
   mod.item:subscribe({"routine","forced"},micUpdate(mod.item,icons,palette))
   mod.item:subscribe("mouse.clicked",     micToggle(mod.item,icons,palette))
+  mod.item:subscribe("mic_in_use", function (env)
+    mod.state.in_use = env.INFO == "true"
+    micUpdate(mod.item,icons,palette)(env)
+  end)
    
 
 
