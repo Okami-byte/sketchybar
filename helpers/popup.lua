@@ -1,3 +1,5 @@
+local bar = require("bar")
+
 local mod = {}
 
 mod.items = {}
@@ -30,17 +32,18 @@ function mod.toggle(item, onShow)
   end
 end
 
-function mod.attach(item, palette)
+function mod.attach(item)
   mod.items[item.name] = item
 
   item:set({
     popup = {
       align = "center",
+      blur_radius = bar.properties.blur_radius,
       background = {
-        color = palette.popup.background,
-        corner_radius = 10,
-        border_width = 1,
-        border_color = palette.zone.border,
+        color = bar.properties.color,
+        corner_radius = bar.properties.corner_radius,
+        border_width = bar.properties.border_width,
+        border_color = bar.properties.border_color,
       },
     },
   })
