@@ -74,6 +74,16 @@ bar_look = "compact"     -- a flat, full-width bar
 window_manager = "rift"  -- "yabai" or "rift"; "auto" asks my dotfiles' scripts/wm.sh and falls back to yabai
 ```
 
+## Older versions
+
+Earlier bars I used before this one, each kept on its own branch with its history. They're not maintained.
+
+- [`archive/bash`](https://github.com/Okami-byte/sketchybar/tree/archive/bash): the shell version this Lua bar was ported from, built on Kcraft059's shell config
+- [`archive/full`](https://github.com/Okami-byte/sketchybar/tree/archive/full): a Lua bar built on [FelixKratz's dotfiles](https://github.com/FelixKratz/dotfiles)
+- [`archive/minimal`](https://github.com/Okami-byte/sketchybar/tree/archive/minimal): a stripped-down take on the one above
+
+To grab one: `git clone -b archive/bash https://github.com/Okami-byte/sketchybar.git ~/.config/sketchybar`
+
 ## Thanks
 
 - [FelixKratz](https://github.com/FelixKratz) for SketchyBar and SbarLua
